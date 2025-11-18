@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Ejemplo Asincronía JS</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+        }
+        input {
+            display: block;
+            margin-bottom: 10px;
+            padding: 6px;
+            width: 250px;
+        }
+        button {
+            margin-right: 10px;
+            padding: 8px 12px;
+        }
+        .resultado {
+            margin-top: 20px;
+            padding: 10px;
+            background: #f0f0f0;
+            width: 300px;
+        }
+    </style>
+</head>
+<body>
+
+    <h2>Simulación de obtención de datos con elementos de programación asíncrona</h2>
+
+    <label>Nombre:</label>
+    <input type="text" id="nombre" placeholder="Ingresa nombre">
+
+    <label>Correo:</label>
+    <input type="email" id="correo" placeholder="Ingresa correo">
+
+    <label>Ciudad:</label>
+    <input type="text" id="ciudad" placeholder="Ingresa ciudad">
+
+    <button onclick="usarCallback()">Usar Callback</button>
+    <button onclick="usarPromesa()">Usar Promesa</button>
+    <button onclick="usarAsync()">Usar Async/Await</button>
+
+    <div class="resultado" id="resultado">Esperando acción...</div>
+
+    <script>
+       function obtenerDatosUsuario() {
+            const nombre = document.getElementById('nombre').value;
+            const correo = document.getElementById('correo').value;
+            const ciudad = document.getElementById('ciudad').value;
+
+            return { nombre, correo, ciudad };
+        }
+
+       function obtenerUsuarioCallback(callback) {
+            setTimeout(() => {
+                callback(obtenerDatosUsuario());
+            }, 2000);
+        }
+
+        function usarCallback() {
+            document.getElementById("resultado").innerText = "Cargando (callback)...";
+
+            obtenerUsuarioCallback((usuario) => {
+                document.getElementById("resultado").innerText =
+                    `Callback:\nNombre: ${usuario.nombre}\nCorreo: ${usuario.correo}`;
+            });
+        }
+
+      function obtenerUsuarioPromesa() {
+            return new Promise((resolve, reject) => {
+                setTimeout(() => {
+                    resolve(obtenerDatosUsuario());
+                }, 2000);
+            });
+        }
+
+        function usarPromesa() {
+            document.getElementById("resultado").innerText = "Cargando (promesa)...";
+
+            obtenerUsuarioPromesa()
+                .then(usuario => {
+                    document.getElementById("resultado").innerText =
+                        `Promesa:\nNombre: ${usuario.nombre}\nCiudad: ${usuario.ciudad}`;
+                })
+                .catch(err => {
+                    document.getElementById("resultado").innerText = "Error: " + err;
+                });
+        }
+
+     async function obtenerUsuarioAsync() {
+            const usuario = await obtenerUsuarioPromesa();
+            return usuario;
+        }
+
+        async function usarAsync() {
+            document.getElementById("resultado").innerText = "Cargando (async/await)...";
+
+            try {
+                const usuario = await obtenerUsuarioAsync();
+                document.getElementById("resultado").innerText =
+                    `Async/Await:\nNombre: ${usuario.nombre}\nCorreo: ${usuario.correo}\nCiudad: ${usuario.ciudad}`;
+            } catch (error) {
+                document.getElementById("resultado").innerText = "Error: " + error;
+            }
+        }
+    </script>
+
+</body>
+</html>
+
